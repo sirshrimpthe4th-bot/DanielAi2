@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daniel Newton AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --chat-bg: #1e293b;
+            --user-msg: #3b82f6;
+            --ai-msg: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #60a5fa;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .ai-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background-color: var(--chat-bg);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* Header & Controls */
+        header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(30, 41, 59, 0.95);
+        }
+
+        .branding h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .branding h1::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        select {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:hover {
+            border-color: var(--accent);
+        }
+
+        /* Chat Area */
+        .chat-box {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            line-height: 1.5;
+            animation: slideIn 0.3s ease-out forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--user-msg);
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background-color: var(--ai-msg);
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--border);
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            background-color: var(--chat-bg);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 15px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+        }
+
+        button {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #3b82f6;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Thinking Indicator */
+        .thinking-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: var(--ai-msg);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--border);
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--chat-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ai-container">
+        <header>
+            <div class="branding">
+                <h1>Daniel Newton AI</h1>
+            </div>
+            <div class="controls">
+                <select id="speed-mode" title="Response Speed">
+                    <option value="fast">⚡ Fast Answers</option>
+                    <option value="thinking">🧠 Deep Thinking</option>
+                </select>
+                <select id="task-mode" title="AI Capability Mode">
+                    <option value="general">🌐 General Mode</option>
+                    <option value="math">➗ Math Mode</option>
+                    <option value="learning">📚 Learning Mode</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="chat-box" id="chat-box">
+            <div class="message ai">
+                Hello. I am Daniel Newton AI. Please select my processing speed and functional mode above, and tell me how I can assist you today.
+            </div>
+            
+            <div class="thinking-indicator" id="thinking">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Message Daniel Newton AI..." autocomplete="off">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const thinkingIndicator = document.getElementById('thinking');
+        const speedMode = document.getElementById('speed-mode');
+        const taskMode = document.getElementById('task-mode');
+
+        // Send message on Enter key
+        userInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleSend();
+            }
+        });
+
+        sendBtn.addEventListener('click', handleSend);
+
+        function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // 1. Add User Message
+            addMessage(text, 'user');
+            userInput.value = '';
+
+            // 2. Determine Speed and Mode settings
+            const isFast = speedMode.value === 'fast';
+            const currentMode = taskMode.value;
+            
+            // Calculate delay: Fast = 800ms, Thinking = 3000ms
+            const delay = isFast ? 800 : 3000;
+
+            // 3. Show Thinking Animation
+            chatBox.appendChild(thinkingIndicator); // Move to bottom
+            thinkingIndicator.style.display = 'flex';
+            scrollToBottom();
+
+            // 4. Simulate AI Response based on Mode
+            setTimeout(() => {
+                thinkingIndicator.style.display = 'none';
+                const response = generateAIResponse(text, currentMode, isFast);
+                addMessage(response, 'ai');
+            }, delay);
+        }
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', sender);
+            msgDiv.textContent = text;
+            chatBox.insertBefore(msgDiv, thinkingIndicator);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Logic to simulate intelligent responses based on selected modes
+        function generateAIResponse(prompt, mode, isFast) {
+            const intro = isFast ? "Here is your answer: " : "After analyzing your request deeply, here is what I found: ";
+            
+            if (mode === 'math') {
+                return intro + `Let's approach "${prompt}" mathematically. To solve this, we must identify the variables, apply the correct theorem, and compute the result step-by-step.`;
+            } else if (mode === 'learning') {
+                return intro + `To help you learn about "${prompt}", let's break it down into fundamental concepts. First, what do you already know about this topic? Let's build from there.`;
+            } else {
+                return intro + `Based on my general knowledge regarding "${prompt}", I can provide you with a comprehensive overview or assist you with specific details.`;
+            }
+        }
+    </script>
+</body>
+</html>
